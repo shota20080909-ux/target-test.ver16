@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>語彙テスト（教師用）</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>語彙テスト（教師用）</h1>
+  <p>以下の形式で単語を入力してください（例：りんご=apple）</p>
+
+  <textarea id="wordInput" rows="6" placeholder="日本語=英語 を1行ずつ入力"></textarea><br />
+  <input type="text" id="unitName" placeholder="単元名を入力（例：Lesson 1）" />
+  <button id="saveUnitBtn">単元を保存</button>
+
+  <h2>登録済みの単元</h2>
+  <div id="unitList"></div>
+
+  <h2>生徒用ページ</h2>
+  <a href="student.html" target="_blank">生徒用テストページを開く</a>
+
+  <script>
+    const saveBtn = document.getElementById('saveUnitBtn');
+    const unitInput = document.getElementById('unitName');
+    const wordInput = document.getElementById('wordInput');
+    const unitList = document.getElementById('unitList');
+
+    function loadUnits() {
+      const units = JSON.parse(localStorage.getItem('units') || '{}');
+      unitList.innerHTML = '';
+      for (let name in units) {
+        const btn = document.createElement('button');
+        btn.textContent = name;
+        btn.className = 'unit-button';
+        const del = document.createElement('button');
+        del.textContent = '削除';
+        del.onclick = () => {
+          delete units[name];
+          localStorage.setItem('units', JSON.stringify(units));
+          loadUnits();
+        };
+        unitList.appendChild(btn);
+        unitList.appendChild(del);
+      }
+    }
+
+    saveBtn.onclick = () => {
+      const unitName = unitInput.value.trim();
+      const data = wordInput.value.trim().split('\n');
+      if (!unitName || data.length === 0) return alert('単元名と単語を入力してください');
+      const units = JSON.parse(localStorage.getItem('units') || '{}');
+      const words = data.map(line => {
+        const [jp, en] = line.split('=');
+        return { jp: jp.trim(), en: en.trim() };
+      });
+      units[unitName] = words;
+      localStorage.setItem('units', JSON.stringify(units));
+      unitInput.value = '';
+      wordInput.value = '';
+      loadUnits();
+    };
+
+    loadUnits();
+  </script>
+</body>
+</html>

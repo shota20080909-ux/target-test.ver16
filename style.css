@@ -1,0 +1,97 @@
+/* === 全体の基本設定 === */
+body {
+  font-family: 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  background: linear-gradient(to right, #e6f2ff, #f0f8ff);
+  color: #002b5b;
+  margin: 40px auto;
+  padding: 0 20px;
+  max-width: 800px;
+  line-height: 1.8;
+}
+
+/* === 見出し === */
+h1 {
+  text-align: center;
+  color: #004080;
+  border-bottom: 3px solid #4da3ff;
+  padding-bottom: 10px;
+}
+
+/* === 入力欄 === */
+input[type="text"] {
+  width: 240px;
+  padding: 10px;
+  margin: 5px;
+  border: 1px solid #99ccff;
+  border-radius: 5px;
+  background-color: #ffffff;
+  font-size: 16px;
+}
+
+/* === ボタン共通デザイン === */
+button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  margin: 6px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background-color 0.3s;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
+
+/* === 単元リスト === */
+.unit-button {
+  background-color: #66b3ff;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 6px 14px;
+  margin: 5px;
+  cursor: pointer;
+}
+
+.unit-button:hover {
+  background-color: #3385ff;
+}
+
+/* === リンク === */
+a {
+  color: #0044cc;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* === テストエリア === */
+#quiz-section {
+  background-color: #ffffff;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 64, 128, 0.1);
+}
+
+.correct {
+  color: #008000;
+  font-weight: bold;
+}
+
+.incorrect {
+  color: #cc0000;
+  font-weight: bold;
+}
+
+#result {
+  margin-top: 20px;
+  font-weight: bold;
+  font-size: 18px;
+  color: #003366;
+}
