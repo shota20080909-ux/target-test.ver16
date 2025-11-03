@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>語彙テスト（生徒用）</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>語彙テスト（生徒用）</h1>
+
+  <!-- 単元選択画面 -->
+  <div id="unitSelect">
+    <p>単元を選んでください：</p>
+    <div id="unitButtons"></div>
+    <p id="noDataMessage" style="color:#cc0000; display:none;">
+      ※登録された単元データが見つかりません。教師ページで登録してください。
+    </p>
+  </div>
+
+  <!-- テスト画面 -->
+  <div id="quiz-section" style="display:none;">
+    <p id="question"></p>
+    <input type="text" id="answerInput" placeholder="英語を入力" />
+    <button id="answerBtn">答える</button>
+    <button id="nextBtn" style="display:none;">次へ</button>
+    <button id="endBtn" class="end-btn">終了</button>
+    <p id="feedback"></p>
+  </div>
+
+  <!-- 結果画面 -->
+  <div id="result-section" style="display:none;">
+    <h2>テスト結果</h2>
+    <p id="resultText"></p>
+    <button id="retryWrongBtn" style="display:none;">間違えた問題を復習する</button>
+    <button id="backToUnits">単元選択に戻る</button>
+  </div>
+
+  <script>
+    const unitButtons = document.getElementById('unitButtons');
+    const quizSection = document.getElementById('quiz-section');
+    const questionEl = document.getElementById('question');
+    const answerInput = document.getElementById('answerInput');
+    const answerBtn = document.getElementById('answerBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const feedback = document.getElementById('feedback');
+    const endBtn = document.getElementById('endBtn');
+    const resultSection = document.getElementById('result-section');
+    const resultText = document.getElementById('resultText');
+    const retryWrongBtn = document.getElementById('retryWrongBtn');
+    const backToUnits = document.getElementById('backToUnits');
+    const noDataMessage = document.getElementById('noDataMessage');
+
+    let currentUnit = [];
+    let wrongList = [];
+    let index = 0;
+    let correctCount = 0;
+
+    function loadUnits() {
+      const units = JSON.parse(localStorage.getItem('units') || '{}');
+      unitButtons.innerHTML = '';
+      if (Object.keys(units).length === 0) {
+        noDataMessage.style.display = 'block';
+        return;
+      }
+      noDataMessage.style.display = 'none';
+
+      for (let name in units) {
+        const btn = document.createElement('button');
+        btn.textContent = name;
+        btn.className = 'unit-button';
+        btn.onclick = () => startTest(units[name]);
+        unitButtons.appendChild(btn);
+      }
+    }
+
+    function startTest(wordsObj) {
+      currentUnit = Object.entries(wordsObj).map(([jp, en]) => ({ jp, en }));
+      index = 0;
+      correctCount = 0;
+      wrongList = [];
+      quizSection.style.display = 'block';
+      resultSection.style.display = 'none';
+      showQuestion();
+    }
+
+    function showQuestion() {
+      if (index >= currentUnit.length) {
+        endTest();
+        return;
+      }
+      const q = currentUnit[index];
+      questionEl.textContent = `「${q.jp}」の英語は？`;
+      answerInput.value = '';
+      feedback.textContent = '';
+      nextBtn.style.display = 'none';
+      answerBtn.style.display = 'inline-block';
+      answerInput.focus();
+    }
+
+    function checkAnswer() {
+      const userAnswer = answerInput.value.trim().toLowerCase();
+      const correct = currentUnit[index].en.toLowerCase();
+      if (userAnswer === correct) {
+        feedback.textContent = '⭕ 正解！';
+        feedback.className = 'correct';
+        correctCount++;
+      } else {
+        feedback.textContent = `❌ 不正解（正答：${currentUnit[index].en}）`;
+        feedback.className = 'incorrect';
+        wrongList.push(currentUnit[index]);
+      }
+      answerBtn.style.display = 'none';
+      nextBtn.style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+      index++;
+      showQuestion();
+    }
+
+    function endTest() {
+      quizSection.style.display = 'none';
+      resultSection.style.display = 'block';
+      resultText.textContent = `テスト終了！ ${correctCount}/${currentUnit.length}問正解`;
+
+      if (wrongList.length > 0) {
+        retryWrongBtn.style.display = 'inline-block';
+      } else {
+        retryWrongBtn.style.display = 'none';
+      }
+    }
+
+    function retryWrong() {
+      if (wrongList.length === 0) {
+        alert('間違えた問題はありません。');
+        return;
+      }
+      currentUnit = [...wrongList];
+      index = 0;
+      correctCount = 0;
+      wrongList = [];
+      resultSection.style.display = 'none';
+      quizSection.style.display = 'block';
+      showQuestion();
+    }
+
+    function backToSelect() {
+      resultSection.style.display = 'none';
+      quizSection.style.display = 'none';
+      document.getElementById('unitSelect').style.display = 'block';
+    }
+
+    // ボタンイベント
+    answerBtn.onclick = checkAnswer;
+    nextBtn.onclick = nextQuestion;
+    endBtn.onclick = endTest;
+    retryWrongBtn.onclick = retryWrong;
+    backToUnits.onclick = backToSelect;
+
+    // Enterキー対応
+    answerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && answerBtn.style.display !== 'none') checkAnswer();
+      else if (e.key === 'Enter' && nextBtn.style.display !== 'none') nextQuestion();
+    });
+
+    // データロード
+    window.addEventListener('focus', loadUnits);
+    loadUnits();
+  </script>
+</body>
+</html>
